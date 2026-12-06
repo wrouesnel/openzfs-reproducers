@@ -1,0 +1,16 @@
+# 69-vdev.rules of openzfs/zfs (udev/rules.d/69-vdev.rules.in, master 5b236bc6eb),
+# with @udevdir@/vdev_id = /demo/vdev_id.sh (this reproducer carries
+# udev/vdev_id of the same commit): auto_replace_001/002 give the scsi_debug
+# disk a vdev_id alias (/etc/zfs/vdev_id.conf) and read ID_VDEV from udev.
+
+ENV{DEVTYPE}=="disk", IMPORT{program}="/demo/vdev_id.sh -d %k"
+ENV{DEVTYPE}=="partition", IMPORT{program}="/demo/vdev_id.sh -d %k"
+
+KERNEL=="*[!0-9]", ENV{SUBSYSTEM}=="block", ENV{ID_VDEV}=="?*", SYMLINK+="$env{ID_VDEV_PATH}"
+KERNEL=="nvme*[0-9]n*[0-9]", ENV{SUBSYSTEM}=="block", ENV{DEVTYPE}=="disk", ENV{ID_VDEV}=="?*", SYMLINK+="$env{ID_VDEV_PATH}"
+KERNEL=="md*[0-9]", ENV{SUBSYSTEM}=="block", ENV{DEVTYPE}=="disk", ENV{ID_VDEV}=="?*", SYMLINK+="$env{ID_VDEV_PATH}"
+KERNEL=="*[0-9]", ENV{SUBSYSTEM}=="block", ENV{DEVTYPE}=="partition", ENV{ID_VDEV}=="?*", SYMLINK+="$env{ID_VDEV_PATH}-part%n"
+KERNEL=="dm-[0-9]*", ENV{SUBSYSTEM}=="block", ENV{ID_VDEV}=="?*", SYMLINK+="$env{ID_VDEV_PATH}"
+
+ENV{SUBSYSTEM}=="scsi_generic", IMPORT{program}="/demo/vdev_id.sh -e"
+ENV{SUBSYSTEM}=="scsi_generic", ENV{ID_ENCLOSURE}=="?*", SYMLINK+="$env{ID_ENCLOSURE_PATH}"
