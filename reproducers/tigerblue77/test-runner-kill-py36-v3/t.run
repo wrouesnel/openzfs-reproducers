@@ -1,0 +1,8 @@
+[DEFAULT]
+quiet = False
+user =
+timeout = 3
+outputdir = /tmp/zts-out
+
+[/w/tests/grp]
+tests = ['sleeper']
