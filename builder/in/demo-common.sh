@@ -97,7 +97,7 @@ demo_setup() {
 		[ -n "$upup" ] && echo "  press Up Up, Enter  ->  $upup"
 		[ $DEMO_MODE = inspect ] && echo "  by hand:  $imp" &&
 		    echo "            zdb -e -p /dev POOL ...  (exported pool), zdb POOL (imported)"
-		echo "  less /demo/demo.sh  shows the script;  poweroff  exports the pools and ends the VM"
+		echo "  less /demo/demo.sh  shows the script;  poweroff (or p)  exports the pools and ends the VM"
 		echo
 	} >/etc/motd
 }

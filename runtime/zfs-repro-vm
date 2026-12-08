@@ -441,7 +441,7 @@ banner() {
 		say "   At the root prompt: Up, Enter runs the demo (its bash -x trace goes to the log below);"
 		say "   Up Up, Enter runs it without the trace.  less /demo/demo.sh shows the script."
 	fi
-	say "   Quit: poweroff (exports the pool, ends the VM), or Ctrl-] (stops the VMs at once)"
+	say "   Quit: poweroff or p (exports the pool, ends the VM), or Ctrl-] (stops the VMs at once)"
 	say "   kernel log + bash -x trace: $(log1 0)"
 	say
 }
@@ -710,7 +710,7 @@ The image is one build: repro-... (the break) or fixed-... (the fix branch).
 --dry-run  print the qemu command line(s) instead of running them
 --sources  print the SOURCES of the base and the reproducer (also in /sources)
 --clean    delete the run disks and logs in /runs
-In the VM: Up, Enter runs the demo; poweroff ends it; Ctrl-] leaves at once.
+In the VM: Up, Enter runs the demo; poweroff (or p) ends it; Ctrl-] leaves at once.
 Run it with:  podman run --rm -it --device /dev/kvm IMAGE [LABEL]
 Environment:  podman run -e NAME=VALUE ... passes NAME to the demo when the
               reproducer lists it in PASS_ENV (--info shows them)

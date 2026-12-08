@@ -66,8 +66,8 @@ when it opens.
   container.
 - **Up Up, Enter** runs the demo without the trace. `less /demo/demo.sh`
   shows the script.
-- `poweroff` exports the demo's pool and ends the VM. **Ctrl-]** leaves at
-  once.
+- `poweroff` (or just `p`) exports the demo's pool and ends the VM.
+  **Ctrl-]** leaves at once.
 
 Options (after the image):
 

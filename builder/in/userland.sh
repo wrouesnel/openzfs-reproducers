@@ -136,6 +136,8 @@ set -a; . /etc/demo-env; set +a
 cat /etc/motd
 # export the pools first, so the run disks keep clean pools
 poweroff() { zpool export -a; echo "pools exported; powering off"; command poweroff; }
+# p: short for poweroff, for console reviews
+alias p=poweroff
 EOF
 ZLIB=/usr/lib
 case $(readlink -f /lib64/ld-linux-x86-64.so.2 2>/dev/null) in */lib64/*) ZLIB=/usr/lib64 ;; esac
