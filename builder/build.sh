@@ -483,7 +483,7 @@ cmd_disks() {	# ID TARGET...: each label's build disk for each target
 			inb "u-$u" bash /src/builder/in/build-disk.sh "$l" "/work/${du#"$WORK"/}/pkg" "/work/${dk#"$WORK"/}/pkg" "/work/${o#"$WORK"/}" "/work/targets/$t"
 			write_build "$id" "$l" "$t" "$du" "$dk" >"$o/build.conf"
 			build_sources "$id" "$l" "$t" "$du" "$dk" >"$o/SOURCES.txt"
-			rm -rf "$o/patches"; [ -f "$du/build.patch" ] && { mkdir -p "$o/patches"; cp "$du/build.patch" "$o/patches/$l.patch"; }
+			rm -rf "$o/patches"; if [ -f "$du/build.patch" ]; then mkdir -p "$o/patches"; cp "$du/build.patch" "$o/patches/$l.patch"; fi
 		done
 	done
 }
