@@ -301,11 +301,13 @@ inb() {	# inb T|u-U CMD...: run CMD in that builder container
 
 # ---- userland, targets, OpenZFS ---------------------------------------------
 cmd_userland() {
-	local u=$1 o=$WORK/userlands/$1
-	[ -f "$o/base.qcow2" ] && { echo "userland $u: cached"; return; }
+	local u=$1 o=$WORK/userlands/$1 h
+	h=$(cmd_key userland "$u" | sed 's/^userland-//' | cut -c1-12)
+	# cached only while its inputs (userland.sh, ...) are unchanged
+	[ -f "$o/base.qcow2" ] && [ "$(cat "$o/hash" 2>/dev/null)" = "$h" ] && { echo "userland $u: cached"; return; }
 	rm -rf "$o.tmp"
 	inb "u-$u" bash /src/builder/in/userland.sh "$u" "/work/userlands/$u.tmp"
-	cmd_key userland "$u" | sed 's/^userland-//' | cut -c1-12 >"$o.tmp/hash"
+	echo "$h" >"$o.tmp/hash"
 	rm -rf "$o"; mv "$o.tmp" "$o"
 }
 cmd_kernel() {
@@ -328,7 +330,7 @@ cmd_userland_ext() {
 	p=$(uconf "$x" PARENT); [ -n "$p" ] || { echo "userland $x has no PARENT" >&2; exit 1; }
 	h=$(cmd_key userland "$x" | sed 's/^userland-//' | cut -c1-12)
 	[ -f "$o/userland.qcow2" ] && [ "$(cat "$o/hash" 2>/dev/null)" = "$h" ] && { echo "userland $x: cached"; return; }
-	[ -f "$WORK/userlands/$p/base.qcow2" ] || cmd_userland "$p"
+	cmd_userland "$p"
 	mkdir -p "$WORK/userlands"
 	(
 		flock 9
@@ -365,7 +367,7 @@ cmd_userland_variant() {
 	[ -n "$p" ] && [ -n "$v" ] && [ "$v" != ext ] || { echo "userland $x is not a tool variant" >&2; exit 1; }
 	h=$(cmd_key userland "$x" | sed 's/^userland-//' | cut -c1-12)
 	[ -f "$o/base.qcow2" ] && [ "$(cat "$o/hash" 2>/dev/null)" = "$h" ] && { echo "userland $x: cached"; return; }
-	[ -f "$WORK/userlands/$p/base.qcow2" ] || cmd_userland "$p"
+	cmd_userland "$p"
 	mkdir -p "$WORK/userlands"
 	(
 		flock 9
