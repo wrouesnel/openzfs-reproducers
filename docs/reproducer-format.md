@@ -32,7 +32,7 @@ the same for every target and both builds. The build disk is mounted on `/zfs`:
 that build's `zfs.ko` and `spl.ko` for the target's kernel, `zpool`, `zfs`,
 `zdb`, `zinject`, `zhack`, `zstream` (and `TOOLS`) and its libraries. At boot
 the userland loads the modules, links the tools into `/usr/sbin`, and writes
-the motd and the shell history, so that Up, Enter runs the demo.
+the motd and the shell history, so that Up, Enter runs the demo; `r` is an alias for the same command.
 `DEMO_BUILD` (in the demo's environment) is `repro` or `fixed`.
 
 ## reproducer.conf

@@ -138,6 +138,8 @@ cat /etc/motd
 poweroff() { zpool export -a; echo "pools exported; powering off"; command poweroff; }
 # p: short for poweroff, for console reviews
 alias p=poweroff
+# r: runs what Up, Enter runs (demo_setup writes it to /etc/demo-run)
+[ -s /etc/demo-run ] && alias r="$(cat /etc/demo-run)"
 EOF
 ZLIB=/usr/lib
 case $(readlink -f /lib64/ld-linux-x86-64.so.2 2>/dev/null) in */lib64/*) ZLIB=/usr/lib64 ;; esac

@@ -76,6 +76,8 @@ demo_setup() {
 		up="bash -x /demo/demo.sh 2>$SER1" upup=/demo/demo.sh
 		printf '%s\n' "$upup" "$up" >/root/.bash_history
 	fi
+	# r: the same command as Up, Enter (.bash_profile aliases it)
+	printf '%s\n' "$up" >/etc/demo-run
 	{
 		echo
 		if [ $DEMO_MODE = inspect ]; then
@@ -91,6 +93,7 @@ demo_setup() {
 		echo
 		[ $DEMO_MODE = inspect ] && echo "  The demo is not run here and the pool is not recreated."
 		echo "  press Up, Enter     ->  $up"
+		echo "    (or type r, Enter)"
 		if [ $DEMO_MODE != inspect ]; then
 			echo "                          (bash -x trace + kernel log on the second serial port)"
 		fi

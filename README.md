@@ -21,7 +21,7 @@ podman run --rm -it --device /dev/kvm ghcr.io/wrouesnel/openzfs-reproducers:fixe
 ```
 
 (`docker run` takes the same arguments.) You get a root shell on the VM's
-serial console; press **Up, Enter** and the demo prints its `RESULT` line. The
+serial console; press **Up, Enter** (or type **r**, Enter) and the demo prints its `RESULT` line. The
 VM boots in about two seconds. Nothing is built on your machine, nothing
 touches your own pools, and the VM has no network.
 
@@ -61,7 +61,7 @@ when it opens.
 
 ## In the VM
 
-- **Up, Enter** runs the demo with a `bash -x` trace. The trace and the kernel
+- **Up, Enter** (or **r**, Enter) runs the demo with a `bash -x` trace. The trace and the kernel
   log go to the second serial port, which is logged in `/runs` in the
   container.
 - **Up Up, Enter** runs the demo without the trace. `less /demo/demo.sh`
