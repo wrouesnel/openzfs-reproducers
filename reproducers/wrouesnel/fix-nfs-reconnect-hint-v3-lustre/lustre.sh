@@ -14,7 +14,9 @@
 #   pools              each pool: import, status, scrub, export, zdb -b, the SA
 #                      registry and the objects zdb shows with a cookie line
 #   populate LABEL     a tree with data, hard links, renames, xattrs, a striped
-#                      file; its list and md5s in /tmp/x/LABEL.*
+#                      file; its list and md5s in /tmp/x/LABEL.*.  Every command
+#                      must succeed and the tree must have its 3705 entries, or
+#                      it prints Lustre's space and object preallocation and fails
 #   verify LABEL       compare the tree with LABEL's lists, then change it
 set -uo pipefail
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C LC_ALL=C
@@ -79,18 +81,28 @@ pools)
 		echo "@@R pool $p scrub_errors=${errs:-?} data_errors=$dataerr leaks=$leaks objects=$objs cookie_lines=$cl cookies_set=$set zpl_names=$(echo $names | wc -w) parent_cookie_attr=$pc"
 	done ;;
 populate)
-	L=$2 d=/mnt/lustre/x
-	mkdir -p $d/big /tmp/x
+	L=$2 d=/mnt/lustre/x nerr=0
+	e() { nerr=$((nerr + 1)); }
+	mkdir -p $d/big /tmp/x || e
 	echo "# 3000 files, 200 directories with 256 KiB of data and a hard link each, 100 renames with a user xattr, 100 unlinks, a symlink, a 2-stripe 8 MiB file"
-	for i in $(seq 1 3000); do echo "f$i" >$d/big/f$i; done
-	for i in $(seq 1 200); do mkdir -p $d/t/d$i/s; dd if=/dev/urandom of=$d/t/d$i/s/data bs=64k count=4 status=none; ln $d/t/d$i/s/data $d/t/d$i/hl; done
-	for i in $(seq 1 100); do mv $d/big/f$i $d/t/d$i/renamed; setfattr -n user.k$i -v "v$i" $d/t/d$i/renamed; done
-	for i in $(seq 101 200); do rm $d/big/f$i; done
-	ln -s ../big $d/t/link; lfs setstripe -c 2 $d/striped; dd if=/dev/urandom of=$d/striped bs=1M count=8 status=none
-	(cd /mnt/lustre && find x -printf '%y %n %s %p\n' | sort >/tmp/x/$L.list && find x -type f -exec md5sum {} + | sort -k2 >/tmp/x/$L.md5)
-	echo "tree: $(wc -l </tmp/x/$L.list) entries, $(wc -l </tmp/x/$L.md5) files (md5)"
+	for i in $(seq 1 3000); do echo "f$i" >$d/big/f$i || e; done
+	for i in $(seq 1 200); do mkdir -p $d/t/d$i/s || e; dd if=/dev/urandom of=$d/t/d$i/s/data bs=64k count=4 status=none || e; ln $d/t/d$i/s/data $d/t/d$i/hl || e; done
+	for i in $(seq 1 100); do mv $d/big/f$i $d/t/d$i/renamed || e; setfattr -n user.k$i -v "v$i" $d/t/d$i/renamed || e; done
+	for i in $(seq 101 200); do rm $d/big/f$i || e; done
+	ln -s ../big $d/t/link || e; lfs setstripe -c 2 $d/striped || e; dd if=/dev/urandom of=$d/striped bs=1M count=8 status=none || e
+	(cd /mnt/lustre && find x -printf '%y %n %s %p\n' | sort >/tmp/x/$L.list && find x -type f -exec md5sum {} + | sort -k2 >/tmp/x/$L.md5) || e
+	n=$(wc -l </tmp/x/$L.list)
+	echo "tree: $n entries, $(wc -l </tmp/x/$L.md5) files (md5)"
 	f=$(lfs path2fid $d/t/d7/renamed); echo "fid2path $f: $(lfs fid2path /mnt/lustre "$f" | tr '\n' ' ')"
-	lfs getstripe -c $d/striped | sed 's/^/stripe count of x\/striped: /' ;;
+	lfs getstripe -c $d/striped | sed 's/^/stripe count of x\/striped: /'
+	ok=yes; [ $nerr = 0 ] && [ "$n" = 3705 ] || ok=no
+	if [ $ok = no ]; then
+		echo "POPULATE FAILED: $nerr command(s) failed, the tree has $n entries (expected 3705)"
+		run lfs df -h; run lfs df -i
+		run lctl get_param 'osp.*.prealloc_status' 'osp.*.prealloc_next_id' 'osp.*.prealloc_last_id' 'osp.*.prealloc_reserved' 'osp.*.max_create_count'
+	fi
+	echo "@@R populate ok=$ok errors=$nerr entries=$n"
+	[ $ok = yes ] ;;
 verify)
 	L=$2 d=/mnt/lustre/x ok=yes
 	(cd /mnt/lustre && find x -printf '%y %n %s %p\n' | sort >/tmp/x/chk.list && find x -type f -exec md5sum {} + | sort -k2 >/tmp/x/chk.md5)

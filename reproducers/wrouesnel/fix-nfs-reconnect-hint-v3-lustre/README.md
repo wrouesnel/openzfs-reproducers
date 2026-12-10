@@ -79,6 +79,10 @@ scrub, so the end state of every pool is on the console.
 - `RESULT BUG`: the branch differs from master; the line names the phases.
 - `RESULT ERROR`: master's own baseline failed (its mount, its sanity run,
   its pools, the master -> master cross control), or a bad `LUSTRE_TAGS`.
+  `RESULT ERROR: the test setup failed` means a `cross` fill didn't complete
+  (a command failed, or the tree hasn't its 3705 entries, as when an OST
+  returns `ENOSPC`); the log then shows `POPULATE FAILED` with `lfs df -h`,
+  `lfs df -i` and the OSTs' object preallocation (`lctl get_param osp.*`).
 
 A sanity test that fails on master as well (on one node some tests can't
 pass: the zfs-bug-hunt spike saw 17o, a failover stat, and 154d fail on both

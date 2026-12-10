@@ -231,7 +231,8 @@ xone() {	# A B
 	switch $a || return 1
 	L $a mount >$W/log/x-$a-$b.fmt.log 2>&1 || { echo "LLMOUNT FAILED ($na)"; tail -20 $W/log/x-$a-$b.fmt.log; return 1; }
 	L $a status
-	L $a populate $a
+	L $a populate $a 2>&1 | tee $W/log/x-$a-$b.populate.log
+	grep -q '^@@R populate ok=yes' $W/log/x-$a-$b.populate.log || { echo "POPULATE FAILED ($na): $(grep '^@@R populate' $W/log/x-$a-$b.populate.log)"; L $a cleanup 2>&1 | tail -3; echo "@@R verify ok=no populate=FAILED" >$W/res/x-$a-$b; return 1; }
 	L $a cleanup 2>&1 | tail -3
 	step "cross $na -> $nb: mount with $nb without formatting (llmount.sh -n), compare, change ($(el))"
 	switch $b || return 1
@@ -251,7 +252,7 @@ fi
 
 # ---- comparison ----------------------------------------------------------------
 v() { sed -n "s/.* $2=\([^ ]*\).*/\1/p" "$1" 2>/dev/null | head -1; }
-BAD= ERR=
+BAD= ERR= SETUP=
 diffr() { BAD="$BAD $1"; }
 row() { printf '   %-9s %-30s %-30s %s\n' "$1" "$2" "$3" "$4"; }
 step "comparison: master vs branch ($(el))"
@@ -309,7 +310,9 @@ if has cross; then
 		pe=$(grep -c '^@@R pool' $f 2>/dev/null) pb=$(grep '^@@R pool' $f 2>/dev/null | grep -vc 'scrub_errors=0 data_errors=none leaks=no')
 		r=PASS; { [ "$okv" = yes ] && [ "$lf" = "completed/0 completed/0" ] && [ "$pe" = 3 ] && [ "$pb" = 0 ]; } || r=FAIL
 		row "cross" "format $(eval echo \$NAME_$1), mount $(eval echo \$NAME_$2)" "$r" "tree/md5/fid2path/xattr/ops ${okv:-?}, lfsck $lf, pools $pe ($pb bad)"
-		if [ $r = FAIL ]; then
+		if [ "$(v $f populate)" = FAILED ]; then
+			SETUP="$SETUP cross:$(eval echo \$NAME_$1)(populate)"
+		elif [ $r = FAIL ]; then
 			if [ "$1 $2" = "repro repro" ]; then ERR="$ERR cross(master->master)"; else diffr "cross:$(eval echo \$NAME_$1)->$(eval echo \$NAME_$2)"; fi
 		fi
 	done
@@ -322,7 +325,8 @@ if has debugpanic && [ "$TAGS" != debugpanic ]; then
 	note "debugpanic follows the RESULT line: the VM ends in a kernel panic there"
 fi
 if [ "$TAGS" != debugpanic ]; then
-	if [ -n "$ERR" ]; then echo "RESULT ERROR: the master baseline failed:$ERR"
+	if [ -n "$SETUP" ]; then echo "RESULT ERROR: the test setup failed:$SETUP (see POPULATE FAILED above)"
+	elif [ -n "$ERR" ]; then echo "RESULT ERROR: the master baseline failed:$ERR"
 	elif [ -n "$BAD" ]; then echo "RESULT BUG: the branch differs from master:$BAD"
 	else echo "RESULT OK: Lustre on the branch = Lustre on master ($TAGS)"; fi
 fi
