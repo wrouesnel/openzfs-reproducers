@@ -9,10 +9,14 @@ ARG KERNEL=
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 COPY in/kernel-stage.sh /usr/local/bin/
 # packages come from the Ubuntu snapshot service at SNAPSHOT (needs
-# ca-certificates first, from the image's own archive)
+# ca-certificates first, from the image's own archive).  That first step can
+# bring in packages newer than SNAPSHOT (openssl, libssl3t64), which the -dev
+# packages of the snapshot don't install beside, so go back to its versions.
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates >/dev/null && \
     printf 'APT::Snapshot "%s";\n' "$SNAPSHOT" >/etc/apt/apt.conf.d/50snapshot && \
+    printf 'Package: *\nPin: release o=Ubuntu\nPin-Priority: 1001\n' >/etc/apt/preferences.d/50snapshot && \
     apt-get update -qq && \
+    apt-get upgrade -y -qq --allow-downgrades >/dev/null && \
     apt-get install -y -qq --no-install-recommends \
 	build-essential autoconf automake libtool gawk pkg-config git curl \
 	libblkid-dev uuid-dev libudev-dev libssl-dev zlib1g-dev libaio-dev libattr1-dev \
