@@ -1,0 +1,6 @@
+touch
+chown
+ln
+mv
+stat
+bzcat=bzip2
