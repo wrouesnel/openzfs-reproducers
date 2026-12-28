@@ -1,0 +1,2 @@
+repro: the #20346 head of 2026-12-24 (0e05b0215c, amotin/zfs unreserve)
+fixed: that head plus the review's suggestion (a minimum share of reservations per txg before the pool-wide check applies)

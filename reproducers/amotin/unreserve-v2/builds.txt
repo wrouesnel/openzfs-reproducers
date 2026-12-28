@@ -1,0 +1,1 @@
+fixed: the #20346 head of 2026-12-24 (0e05b0215c, amotin/zfs unreserve)
