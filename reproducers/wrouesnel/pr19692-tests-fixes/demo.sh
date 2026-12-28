@@ -1,12 +1,14 @@
 #!/bin/bash
-# demo.sh -- the promotion cycles that openzfs/zfs#19692 can't replicate yet.
+# demo.sh -- the promotion cycles that "zfs send -R" can't replicate
+# (openzfs/zfs#19692).
 #
-# #19692 makes "zfs send -R" work when the send root itself is a clone of
-# one of its descendants.  Three trees are still out of reach:
+# #19692's first commit makes "zfs send -R" work when the send root itself is
+# a clone of one of its descendants.  Three trees stay out of reach; its other
+# four commits (two tests, two fixes) refuse them:
 #
 #   below  clones of descendants BELOW an ordinary send root: cs/top/a is a
 #          clone of cs/top/a/c@s1 and cs/top/d of cs/top/d/e/f@s1; send
-#          cs/top@final.  #19692's debug build still aborts (Assertion
+#          cs/top@final.  A debug build of the first commit aborts (Assertion
 #          'progress' failed) after writing part of a stream.
 #   c1495  (Copilot review, line 1495) the seed's origin is another file system
 #          in the tree that isn't sent first: the send succeeds but writes a
@@ -15,11 +17,11 @@
 #          sent: the send fails after writing part of a stream.
 #
 # Builds:
-#   bug  ooonea/zfs care/receive-clone-cycles-certified-20261102 (the #19692
-#        head) -> "RESULT BUG: ..." with what each case did
-#   fix  wrouesnel/zfs pr19692-tests-fixes (#19692 + 2 tests + 2 libzfs
-#        commits): each send is refused up front with an error, exit 1, no
-#        stream written, no .send- holds left
+#   bug  #19692's first commit alone -> "RESULT BUG: ..." with what each case
+#        did
+#   fix  #19692's head (also wrouesnel/zfs pr19692-tests-fixes): each send is
+#        refused up front with an error, exit 1, no stream written, no .send-
+#        holds left
 #        -> "RESULT OK: every case is refused cleanly ..."
 # Run as root:  /demo/demo.sh       about a minute.
 set -u
@@ -143,7 +145,7 @@ zpool export $S; zpool export $D
 echo
 echo "Summary: $SUMMARY"
 if [ $BAD != 0 ]; then
-	echo "RESULT BUG: zfs send -R of promotion cycles #19692 can't order: $SUMMARY"
+	echo "RESULT BUG: zfs send -R of promotion cycles it can't order: $SUMMARY"
 	exit 0
 fi
 echo "RESULT OK: every case is refused cleanly or replicated (no abort, no partial or bad stream, no holds left): $SUMMARY"
